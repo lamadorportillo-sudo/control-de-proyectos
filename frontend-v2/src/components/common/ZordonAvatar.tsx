@@ -280,6 +280,7 @@ export const ZordonLauncher: React.FC<ZordonLauncherProps> = ({ onOpen, isAvaila
   const workTimer = useRef<number | undefined>(undefined);
   const idleTimer = useRef<number | undefined>(undefined);
   const avoidTimer = useRef<number | undefined>(undefined);
+  const lastAvoidance = useRef(0);
   const lastActivity = useRef(Date.now());
   const preferencesRef = useRef(preferences);
   const moveDuration = walkingDuration(preferences.walkingSpeed);
@@ -453,18 +454,31 @@ export const ZordonLauncher: React.FC<ZordonLauncherProps> = ({ onOpen, isAvaila
   }, [clampPosition, finishWalk, rememberActivity]);
 
   useEffect(() => {
-    // MODO ESTABLE: no seguir el puntero, el foco ni el scroll.
-    // Solo corregir la posición si cambia realmente el tamaño de la ventana.
-    const keepInsideViewport = () => {
-      setPosition((current) => current ? clampPosition(current, 'standing') : viewportAnchor('standing', preferences));
+    // El movimiento es voluntario y solo responde a un control solapado;
+    // no se sigue el puntero ni se reposiciona por cada evento de scroll.
+    if (!preferences.autonomousMovement || !preferences.avoidControls) return;
+    const avoidControl = (event: Event) => {
+      if (dragRef.current || isPanelOpen || settingsOpen || motion !== 'idle' || !position) return;
+      if (Date.now() - lastAvoidance.current < 2500) return;
+      const element = event.target instanceof Element ? event.target : null;
+      const target = element?.closest('button,input,textarea,select,a,[role="button"],[contenteditable="true"]');
+      if (!target || target.closest('#zordon-engineer-launcher-container')) return;
+      const rect = launcherRef.current?.getBoundingClientRect();
+      const control = target.getBoundingClientRect();
+      if (!rect || rect.left >= control.right + 8 || rect.right <= control.left - 8
+        || rect.top >= control.bottom + 8 || rect.bottom <= control.top - 8) return;
+      const next = quietPosition(position, 'standing', preferences);
+      if (Math.hypot(next.left - position.left, next.top - position.top) < 8) return;
+      lastAvoidance.current = Date.now();
+      walkTo(next);
     };
-    window.addEventListener('resize', keepInsideViewport);
-    window.addEventListener('orientationchange', keepInsideViewport);
+    document.addEventListener('focusin', avoidControl, true);
+    document.addEventListener('pointermove', avoidControl, { passive: true });
     return () => {
-      window.removeEventListener('resize', keepInsideViewport);
-      window.removeEventListener('orientationchange', keepInsideViewport);
+      document.removeEventListener('focusin', avoidControl, true);
+      document.removeEventListener('pointermove', avoidControl);
     };
-  }, [clampPosition, preferences]);
+  }, [isPanelOpen, motion, position, preferences, settingsOpen, walkTo]);
 
   useEffect(() => {
     const markActivity = () => {
@@ -597,7 +611,7 @@ export const ZordonLauncher: React.FC<ZordonLauncherProps> = ({ onOpen, isAvaila
       data-zordon-pose={pose}
       data-zordon-motion={motion}
       data-zordon-dragging={isDragging ? 'true' : 'false'}
-      data-zordon-autonomous="false"
+      data-zordon-autonomous={preferences.autonomousMovement ? 'true' : 'false'}
       onPointerDown={startDrag}
       className="fixed z-[90] select-none pointer-events-auto"
       style={{ left: position?.left ?? 'auto', top: position?.top ?? 76, right: position ? 'auto' : 16, bottom: 'auto', touchAction: 'none' }}

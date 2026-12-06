@@ -481,12 +481,10 @@ class AppStore {
 
   public syncPendingQueue(): void {
     if (!this.isOnline || this.syncQueue.length === 0) return;
-    console.log(`[Offline Engine] Sincronizando ${this.syncQueue.length} registros con Supabase...`);
-    // Sincronizar conservando exactamente el mismo ID
-    this.syncQueue = [];
-    save('sync_queue', this.syncQueue);
-    this.supabaseConfig.lastSyncTimestamp = new Date().toISOString().replace('T', ' ').substring(0, 16);
-    save('supabase_config', this.supabaseConfig);
+    // Este almacén local no tiene un transporte remoto configurado. Recuperar
+    // conectividad no confirma que Supabase haya recibido los registros.
+    // Conservamos la cola y la fecha de la última sincronización confirmada.
+    console.warn(`[Offline Engine] ${this.syncQueue.length} registros pendientes de confirmación remota.`);
     this.notify();
   }
 

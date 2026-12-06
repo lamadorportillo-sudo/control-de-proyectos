@@ -167,9 +167,7 @@ jobs:
           set -euo pipefail
           cp index.html legacy.html
           cp frontend-v2/dist/index.html index.html
-          rm -rf assets
-          mkdir -p assets
-          cp -a frontend-v2/dist/assets/. assets/
+          node scripts/publish-v2-assets.cjs
           test -s legacy.html
           test -s index.html
           grep -q 'Control Contractual' index.html

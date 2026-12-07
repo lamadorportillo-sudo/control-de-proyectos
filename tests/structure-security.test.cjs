@@ -3,7 +3,7 @@ const path=require('path');
 const assert=require('assert');
 
 const root=path.resolve(__dirname,'..');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const html=fs.readFileSync(path.join(root,'legacy.html'),'utf8');
 
 const localRefs=[...html.matchAll(/(?:src|href)=["']([^"'#?]+)[^"']*["']/g)]
   .map(match=>match[1])

@@ -12,10 +12,10 @@ try{new vm.Script(offlineCore,{filename:'offline-core-v1.js'});new vm.Script(off
 catch(error){throw new Error(`JavaScript offline inválido: ${error.message}`)}
 
 let html=fs.readFileSync(htmlPath,'utf8');
-const coreEnd='window.ccHydrateCanonicalState=hydrateCanonicalState;\n})();\nrender();';
+const coreEnd=/window\.ccHydrateCanonicalState=hydrateCanonicalState;\r?\n\}\)\(\);\r?\nrender\(\);/;
 if(!html.includes('window.__CC_OFFLINE_FIELD_CORE_V1__')){
-  if(!html.includes(coreEnd))throw new Error('No se encontró el cierre del núcleo antes de render().');
-  html=html.replace(coreEnd,`window.ccHydrateCanonicalState=hydrateCanonicalState;\n})();\n${offlineCore}\nrender();`);
+  if(!coreEnd.test(html))throw new Error('No se encontró el cierre del núcleo antes de render().');
+  html=html.replace(coreEnd,()=>`window.ccHydrateCanonicalState=hydrateCanonicalState;\n})();\n${offlineCore}\nrender();`);
 }
 
 if(!html.includes('rel="manifest" href="manifest.webmanifest"')){

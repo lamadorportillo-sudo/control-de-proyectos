@@ -23,7 +23,7 @@ test('la publicación digital exige origen permitido, sesión válida y rol con 
 
 test('el documento público no filtra el token por Referer y confina HTML activo',()=>{
   assert.match(publicDoc,/"referrer-policy":"no-referrer"/,'el token público no debe viajar como Referer hacia recursos externos');
-  assert.match(publicDoc,/rel="noopener noreferrer"/,'el enlace de apertura debe impedir navegación con referencia al documento-token');
+  assert.match(publicDoc,/forceDownload=[^;]*\|\|isHtml/,'el documento HTML debe descargarse sin abrir un enlace intermedio con el token');
   assert.match(publicDoc,/"x-frame-options":"DENY"/,'la página pública no debe ser embebible por terceros');
   assert.match(publicDoc,/frame-ancestors 'none'/,'la CSP debe impedir clickjacking');
   assert.match(publicDoc,/"content-security-policy":"sandbox; default-src 'none'/,'el HTML generado por informes debe ejecutarse dentro de un sandbox CSP');

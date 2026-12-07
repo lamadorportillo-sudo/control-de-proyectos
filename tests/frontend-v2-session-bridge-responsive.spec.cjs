@@ -490,3 +490,31 @@ test('Registrar visita guarda con el mismo ID mediante RLS cuando hay sesión', 
   await expect(page.getByText(/Visita sincronizada con Supabase/i)).toBeVisible();
   expect(capture.restWriteRequests).toBeGreaterThan(0);
 });
+
+test('ZORDON conserva preferencias al recargar y solo evita controles al activarlo', async ({ page }) => {
+  const token = makeJwt();
+  await seedProductionSession(page, token);
+  await mockSupabase(page, { token, restRequests: 0 });
+  await page.goto(APP_URL, { waitUntil: 'domcontentloaded' });
+  await page.locator('#nav-item-configuracion').click();
+  await page.getByLabel('Movimiento autónomo', { exact: true }).check();
+  await page.getByLabel('Evitar controles cercanos', { exact: true }).check();
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  const launcher = page.locator('#zordon-engineer-launcher-container');
+  await expect(launcher).toHaveAttribute('data-zordon-autonomous', 'true');
+  const before = await launcher.boundingBox();
+  await page.evaluate(({ left, top, width, height }) => {
+    const button = document.createElement('button');
+    button.id = 'qa-covered-control'; button.textContent = 'Control QA';
+    Object.assign(button.style, { position: 'fixed', left: left+'px', top: top+'px', width: width+'px', height: height+'px' });
+    document.body.append(button); button.focus();
+  }, { left: before.x, top: before.y, width: before.width, height: before.height });
+  await expect.poll(async () => {
+    const after = await launcher.boundingBox();
+    return Math.hypot(after.x-before.x, after.y-before.y);
+  }).toBeGreaterThan(8);
+  await page.locator('#nav-item-configuracion').click();
+  await page.getByLabel('Movimiento autónomo', { exact: true }).uncheck();
+  await expect(launcher).toHaveAttribute('data-zordon-autonomous', 'false');
+  await expect(page.getByLabel('Evitar controles cercanos', { exact: true })).toBeDisabled();
+});

@@ -40,6 +40,6 @@ test('el manifiesto publica las capas ZORDON una sola vez y fuerza caché fresca
   const chat=supplementalModules.filter(([file])=>file==='zordon-chat-ui-v1.js');
   assert.equal(core.length,1,'el núcleo ZORDON no puede tener dos entradas de carga autenticada');
   assert.equal(chat.length,1,'el chat ZORDON no puede tener dos entradas de carga autenticada');
-  assert.equal(core[0][1],'20260914-zordon6human');
+  assert.equal(core[0][1],'20260922-zordon7context');
   assert.equal(chat[0][1],'20260914-cleanchat7human');
 });

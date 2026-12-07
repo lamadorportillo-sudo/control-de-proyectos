@@ -4,7 +4,7 @@ const fs=require('node:fs');
 
 test('Paso 4: Proyectos es una vista distinta, de búsqueda primero',()=>{
   const src=fs.readFileSync('projects-industrial-v1.js','utf8');
-  const html=fs.readFileSync('index.html','utf8');
+  const html=fs.readFileSync('legacy.html','utf8');
   assert.match(src,/PORTAFOLIO INDUSTRIAL DE PROYECTOS V1/);
   assert.match(src,/Localiza un proyecto\. Abre su expediente\. Trabaja\./);
   assert.match(src,/no carga todo el portafolio al entrar/i);

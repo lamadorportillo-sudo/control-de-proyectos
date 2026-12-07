@@ -5,7 +5,7 @@ const fs=require('node:fs');
 const read=file=>fs.readFileSync(file,'utf8');
 const actions=read('project-functional-actions-v1.js');
 const contractsCenter=read('contracts-center-v1.js');
-const index=read('index.html');
+const index=read('legacy.html');
 const detail=read('project-detail-v2.js');
 const payments=read('payments-center-v1.js');
 const guarantees=read('guarantees-center-v1.js');
@@ -19,7 +19,7 @@ const chatbot=read('engineer-chatbot-v3.js');
 const technical=read('technical-control-v1.js');
 const build=read('build-pages.cjs');
 assert.match(build,/\$\$\('\[data-tab\]'\)\.forEach/,'el constructor debe enlazar todas las pestañas del expediente');
-assert.doesNotMatch(read('index.html'),/(?<!\$)\$\('\[data-tab\]'\)\.forEach/,'la página publicada no debe tratar un solo elemento como colección');
+assert.doesNotMatch(read('legacy.html'),/(?<!\$)\$\('\[data-tab\]'\)\.forEach/,'la página publicada no debe tratar un solo elemento como colección');
 assert.match(build,/id="vStatus" disabled title="El estado se determina por las observaciones/,'el constructor debe impedir la captura manual del estado de visita');
 const manifest=read('authenticated-module-manifest-v1.cjs');
 

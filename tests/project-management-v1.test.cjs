@@ -19,7 +19,7 @@ test('Gestión del proyecto consolida controles sin duplicar módulos',()=>{
 
 test('Gestión del proyecto forma parte del plan autenticado publicado',()=>{
   const manifest=read('authenticated-module-manifest-v1.cjs');
-  const index=read('index.html');
+  const index=read('legacy.html');
   const tabs=read('project-tabs-complete-v1.js');
   const ref="project-management-v1.js','20260914-projectmanagement1";
   assert.ok(manifest.includes(ref),'el manifiesto no contiene la versión canónica');

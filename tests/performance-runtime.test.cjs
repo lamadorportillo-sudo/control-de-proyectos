@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 
-const html=fs.readFileSync('index.html','utf8');
+const html=fs.readFileSync('legacy.html','utf8');
 const src=fs.readFileSync('performance-runtime-v1.js','utf8');
 const builder=fs.readFileSync('build-pages.cjs','utf8');
 const performanceIndex=html.indexOf('performance-runtime-v1.js');

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 
 const read=file=>fs.readFileSync(file,'utf8');
-const html=read('index.html');
+const html=read('legacy.html');
 // El contrato backend abarca tanto scripts ejecutables directos como módulos
 // autenticados declarados de forma inerte con data-src; ambos pueden invocar RPC
 // una vez que el usuario inicia sesión.

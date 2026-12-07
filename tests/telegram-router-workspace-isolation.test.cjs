@@ -32,5 +32,5 @@ test('callbacks con project_id tampoco pueden saltar de workspace',()=>{
 });
 
 test('el router anuncia la revisión aislada por workspace',()=>{
-  assert.match(source,/version:"3\.2-workspace-isolated"/);
+  assert.match(source,/version:"3\.3-zordon-unified"/);
 });

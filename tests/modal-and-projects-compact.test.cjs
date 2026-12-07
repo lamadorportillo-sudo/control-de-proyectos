@@ -26,7 +26,7 @@ test('el portafolio usa expedientes compactos sin portadas pesadas',()=>{
 });
 
 test('las versiones publicadas conservan una sola autoridad de carga',()=>{
-  const index=read('index.html');
+  const index=read('legacy.html');
   const serviceWorker=read('service-worker-v1.js');
   const runtime=read('performance-runtime-v1.js');
   const stabilizer=read('stabilize-core-v1.cjs');
@@ -36,7 +36,7 @@ test('las versiones publicadas conservan una sola autoridad de carga',()=>{
   assert.match(index,/project-tabs-complete-v1\.js\?v=20260831-tabscomplete34/);
   assert.match(index,/portfolio-gallery-v1\.js\?v=20260828-gallery3/);
   assert.match(read('project-tabs-complete-v1.js'),/immersive-engineering-experience-v1\.js\?v=20260828-immersive2/);
-  assert.match(serviceWorker,/const CACHE='cc-static-v1-20260914-master1'/);
+  assert.match(serviceWorker,/const CACHE='cc-static-v1-20260915-layout8'/);
   assert.match(serviceWorker,/Network-first/i);
   assert.match(serviceWorker,/fetch\(request,\{cache:'no-store'\}\)/);
   assert.match(runtime,/COORDINADOR DE RENDIMIENTO DEL DOM V8\.1 · INTERFAZ ORDENADA/);
@@ -50,5 +50,16 @@ test('las versiones publicadas conservan una sola autoridad de carga',()=>{
   for(const file of ['portal-web-v2.js','project-detail-v2.js','dashboard-simplified-v4.js','payments-center-v1.js','guarantees-center-v1.js','visits-center-v1.js','reports-center-v1.js','alerts-center-v1.js','audit-center-v1.js','portal-route-bridge-v1.js','ui-stability-v1.js']){
     assert.ok(!runtime.includes(file),`performance-runtime no debe cargar ${file}`);
   }
-  for(const route of ['contratos','pagos','garantias','visitas','reportes','alertas','auditoria'])assert.match(routes,new RegExp(`route==='${route}'`));
+  const centers={contratos:'Contracts',pagos:'Payments',garantias:'Guarantees',visitas:'Visits',reportes:'Reports',alertas:'Alerts',auditoria:'Audit'};
+  for(const route of Object.keys(centers)){
+    const opened=[],closed=[];let click;
+    const window={addEventListener(){}};
+    for(const [name,center] of Object.entries(centers))window[`__cc${center}Center`]={open:()=>opened.push(name),close:()=>closed.push(name)};
+    const document={body:{classList:{contains:()=>false}},querySelector:()=>null,querySelectorAll:()=>[],getElementById:()=>null,documentElement:{},addEventListener(name,handler){if(name==='click')click=handler;}};
+    require('node:vm').runInNewContext(routes,{window,document,setTimeout(){}});
+    click({target:{closest:()=>({dataset:{route}})},preventDefault(){},stopImmediatePropagation(){}});
+    assert.deepEqual(opened,[route],`la ruta ${route} debe abrir su centro una sola vez`);
+    assert.equal(closed.length,6,'debe cerrar los demás centros');
+    assert.ok(!closed.includes(route),'el centro seleccionado no debe cerrarse');
+  }
 });
